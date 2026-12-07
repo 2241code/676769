@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_blue">#1D4ED8</color>
+    <color name="brand_blue_dark">#1E3A8A</color>
+    <color name="brand_blue_soft">#EFF6FF</color>
+    <color name="sos_red">#DC2626</color>
+    <color name="sos_red_dark">#B91C1C</color>
+    <color name="sos_red_soft">#FEF2F2</color>
+    <color name="emerald_ok">#059669</color>
+    <color name="emerald_soft">#ECFDF5</color>
+    <color name="amber_warn">#D97706</color>
+    <color name="amber_soft">#FFFBEB</color>
+    <color name="surface_bg">#F8FAFC</color>
+    <color name="header_bg">#FFFFFF</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_inner_bg">#F1F5F9</color>
+    <color name="stroke_subtle">#E2E8F0</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#64748B</color>
+    <color name="nav_bg">#FFFFFF</color>
+    <color name="code_bg">#0F172A</color>
+    <color name="code_text">#E2E8F0</color>
+</resources>

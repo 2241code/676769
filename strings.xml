@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GuidePulse 智慧導盲杖</string>
+    <string name="nav_monitor">即時監控</string>
+    <string name="nav_contacts">聯絡人</string>
+    <string name="nav_history">通報紀錄</string>
+    <string name="nav_settings">ESP32 設定</string>
+</resources>

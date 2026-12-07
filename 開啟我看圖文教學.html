@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuidePulse Android 打包與安裝教學</title>
+  <style>
+    body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; line-height: 1.7; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; border-radius: 18px; padding: 28px; margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 8px; font-size: 24px; }
+    .hero p { margin: 0; opacity: .92; font-size: 14px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    h2 { margin: 0 0 10px; font-size: 18px; color: #1e3a8a; }
+    ol { padding-left: 22px; margin: 8px 0 0; }
+    li { margin-bottom: 8px; font-size: 14px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: 13px; }
+    .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 12px; }
+    .ok { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 12px; }
+    button { background: #1d4ed8; color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #1e40af; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 12px; overflow-x: auto; font-size: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>GuidePulse 智慧導盲杖 — 完整版 Android APK 打包教學</h1>
+      <p>完整 4 分頁 App（即時監控・緊急聯絡人・通報紀錄・ESP32 設定與韌體），支援深色模式、語音播報，以及手機鎖屏背景接收 ESP32（<code>SmartCane</code>）SOS 自動發簡訊＋寄 Gmail。</p>
+    </div>
+
+    <div class="card">
+      <h2>方法一：使用 GitHub Desktop 上傳並雲端編譯 APK（最穩推薦）</h2>
+      <ol>
+        <li>先將 <code>.zip</code> <strong>按右鍵 → 全部解壓縮</strong>成一般資料夾。</li>
+        <li>下載並安裝免費的 <a href="https://desktop.github.com/" target="_blank" rel="noopener">GitHub Desktop</a>，登入您的 GitHub 帳號。</li>
+        <li>將本資料夾加入倉庫並按 <strong>Commit</strong> → <strong>Push / Publish repository</strong>（可完整保留隱藏的 <code>.github</code> 資料夾與所有子目錄）。</li>
+        <li>到 GitHub 倉庫上方點 <strong>Actions</strong> 分頁，等約 2～3 分鐘變成<strong>綠色勾勾</strong>。</li>
+        <li>點進該筆任務 → 滑到最下方 <strong>Artifacts</strong> → 下載 <strong><code>GuidePulse-SmartCane-APK</code></strong> 並解壓，即可取得 <strong><code>app-debug.apk</code></strong>！</li>
+      </ol>
+      <div class="warn"><strong>若改用網頁上傳請注意：</strong>請務必用<strong>滑鼠直接拖曳整個解壓後的資料夾</strong>，千萬不要按 <code>choose your files</code> 單獨選檔，否則 <code>app/src/main/...</code> 目錄會被壓平導致編譯失敗。</div>
+    </div>
+
+    <div class="card">
+      <h2>備用：若 GitHub Actions 沒有自動啟動，點此複製編譯腳本</h2>
+      <p style="font-size:13px;color:#475569;">在 GitHub Actions 頁面點 <code>set up a workflow yourself</code>，全選刪除原本內容並貼上以下文字後按 <strong>Commit changes</strong>：</p>
+      <button type="button" onclick="copyYml()">一鍵複製 build-apk.yml 內容</button>
+      <span id="copiedMsg" style="margin-left:10px;font-size:13px;color:#059669;font-weight:700;"></span>
+      <pre id="ymlCode">name: Build GuidePulse Android APK
+
+on:
+  push:
+    branches: [ &quot;main&quot;, &quot;master&quot; ]
+  pull_request:
+    branches: [ &quot;main&quot;, &quot;master&quot; ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Assemble Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate Android project directory
+        id: locate
+        run: |
+          if [ -f &quot;settings.gradle.kts&quot; ] &amp;&amp; [ -f &quot;app/build.gradle.kts&quot; ]; then
+            echo &quot;dir=.&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+          elif [ -f &quot;GuidePulse-Android/settings.gradle.kts&quot; ] &amp;&amp; [ -f &quot;GuidePulse-Android/app/build.gradle.kts&quot; ]; then
+            echo &quot;dir=GuidePulse-Android&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+          else
+            echo &quot;::error::找不到 settings.gradle.kts 或 app/build.gradle.kts，請使用 GitHub Desktop 或直接拖曳整個資料夾上傳，勿單獨選取檔案導致目錄被壓平。&quot;
+            ls -la
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: &apos;17&apos;
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: &apos;8.7&apos;
+
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -n &quot;$ANDROID_HOME&quot; ] &amp;&amp; [ -x &quot;$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager&quot; ]; then
+            yes | &quot;$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager&quot; --licenses &gt; /dev/null 2&gt;&amp;1 || true
+          fi
+
+      - name: Build Debug APK
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Print Debug Keystore SHA-1 (for optional Gmail OAuth)
+        run: |
+          if [ -f ~/.android/debug.keystore ]; then
+            keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E &quot;SHA1:|SHA256:&quot; || true
+          else
+            echo &quot;debug.keystore not found yet.&quot;
+          fi
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GuidePulse-SmartCane-APK
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ steps.locate.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
+</pre>
+    </div>
+
+    <div class="card">
+      <h2>方法二：使用電腦版 Android Studio 直接轉出 APK</h2>
+      <ol>
+        <li>打開 <strong>Android Studio</strong> → 點 <strong>Open</strong> 選擇本資料夾，等待右下角進度條同步完成。</li>
+        <li>點上方選單 <strong>Build → Generate App Bundles or APKs → Generate APKs</strong>（舊版為 <strong>Build → Build APK(s)</strong>）。</li>
+        <li>完成後點右下角藍字 <strong>locate</strong> 即可取得 <code>app/build/outputs/apk/debug/app-debug.apk</code>。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>三星 / Android 手機安裝與鎖屏設定</h2>
+      <ol>
+        <li>將 <code>app-debug.apk</code> 傳到手機點擊安裝（首次需允許「安裝未知應用程式」）。</li>
+        <li>開啟 App 後，允許 <strong>藍牙、定位、傳送簡訊、通知</strong> 權限。</li>
+        <li>在首頁點 <strong>「補齊權限與省電豁免」</strong>（避免三星系統在關螢幕後休眠 App）。</li>
+        <li>切到「聯絡人」分頁確認已填入<strong>手機號碼</strong> → 回首頁點 <strong>「掃描綁定 ESP32」</strong> → 點 <strong>「啟動背景守護」</strong>即可！</li>
+      </ol>
+      <div class="ok"><strong>免 Google Cloud 也能用：</strong>門號自動傳簡訊不需任何 Google 登入即可立即使用；若還要同步自動寄 Gmail，請從 Actions 紀錄複製 <code>SHA1</code> 到 Google Cloud Console 建立套件名為 <code>com.guidepulse.smartcane</code> 的 Android OAuth 憑證。</div>
+    </div>
+  </div>
+  <script>
+    function copyYml() {
+      var text = document.getElementById('ymlCode').innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        document.getElementById('copiedMsg').innerText = '已複製成功！';
+        setTimeout(function() { document.getElementById('copiedMsg').innerText = ''; }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
